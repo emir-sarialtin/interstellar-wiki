@@ -8,13 +8,13 @@ import { yearOf } from "../utils/format";
 // The worlds around Gargantua. Each one opens a section of the wiki.
 // orbit: distance from the center (in black hole radii), speed: how fast it moves, size: planet size
 const PLANETS = [
-  { name: "Miller", section: "Films", to: "/films", orbit: 2.2, speed: 0.006, size: 9, colors: ["#8fb6cc", "#1d3a4d"] },
+  { name: "Miller", section: "Films", to: "/films", orbit: 2.2, speed: 0.0025, size: 9, colors: ["#8fb6cc", "#1d3a4d"] },
   {
     name: "Mann",
     section: "Gallery",
     to: "/gallery",
     orbit: 3.4,
-    speed: 0.0035,
+    speed: 0.0015,
     size: 11,
     colors: ["#e6f2f8", "#5d7d90"],
   },
@@ -23,11 +23,11 @@ const PLANETS = [
     section: "Countries",
     to: "/countries",
     orbit: 4.6,
-    speed: 0.0022,
+    speed: 0.001,
     size: 12,
     colors: ["#f6d6a8", "#7a5a33"],
   },
-  { name: "Endurance", section: "Cast & Crew", to: "/cast", orbit: 5.6, speed: 0.0016, size: 12, type: "ship" },
+  { name: "Endurance", section: "Cast & Crew", to: "/cast", orbit: 5.6, speed: 0.0007, size: 12, type: "ship" },
 ];
 
 // Page of the whole system: the black hole in the middle, the worlds around it

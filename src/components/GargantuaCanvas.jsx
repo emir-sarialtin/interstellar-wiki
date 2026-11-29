@@ -28,12 +28,10 @@ function createParticles() {
     });
   }
 
+  // particles of the bent light ring. t = 0 is the inner edge, 1 is the outer edge.
   const halo = [];
   for (let i = 0; i < HALO_PARTICLES; i++) {
-    const a = Math.random() * Math.PI * 2;
-    // the ring is thick at the top and bottom and thin at the sides
-    const thickness = 0.06 + 0.42 * Math.abs(Math.sin(a)) * Math.random();
-    halo.push({ r: 1.06 + thickness, a, speed: 0.012 + Math.random() * 0.01, light: 1 - thickness });
+    halo.push({ t: Math.pow(Math.random(), 1.8), a: Math.random() * Math.PI * 2, speed: 0.01 + Math.random() * 0.008 });
   }
   // background stars that do not move
   const stars = [];
@@ -48,27 +46,65 @@ function createParticles() {
   return { disk, halo, stars };
 }
 
-// The smooth glowing ring around the black hole: a ring that is
-// tall at the top and bottom (like in the film), drawn with a soft blur
-function drawHaloGlow(ctx, cx, cy, R) {
-  ctx.save();
-  ctx.shadowColor = "rgba(255, 170, 90, 0.35)";
-  ctx.shadowBlur = R * 0.4;
-  const gradient = ctx.createRadialGradient(cx, cy, R, cx, cy, R * 1.55);
-  // the alpha values are low because every frame is drawn on top of the last one
-  gradient.addColorStop(0, "rgba(255, 240, 215, 0.38)");
-  gradient.addColorStop(0.2, "rgba(255, 190, 120, 0.16)");
-  gradient.addColorStop(1, "rgba(242, 140, 60, 0)");
-  ctx.fillStyle = gradient;
-  ctx.beginPath();
-  ctx.ellipse(cx, cy, R * 1.1, R * 1.42, 0, 0, Math.PI * 2);
-  ctx.arc(cx, cy, R, 0, Math.PI * 2, true); // cut out the middle
-  ctx.fill("evenodd");
-  ctx.restore();
+// Size of the bent light ring at a point.
+// The far side of the disk is bent by gravity over the top of the black hole (wide band)
+// and under it (thin band). At the left and right sides the ring is very thin.
+function ringRadius(R, t, isTop) {
+  return {
+    rx: R * (1.03 + t * (isTop ? 0.38 : 0.14)),
+    ry: R * (1.03 + t * (isTop ? 0.55 : 0.2)),
+  };
 }
 
-// The smooth flat disk. "frontOnly" draws only the part below the center,
-// which goes in front of the black hole.
+// Draws the bent ring as many thin lines, brighter on the inside and on the left
+// (the left side of the disk moves towards us, so it looks brighter)
+function drawLensedRing(ctx, cx, cy, R) {
+  // soft filled bands first (top and bottom), so the ring looks bright and full.
+  // The canvas is stretched up and down so the round gradient becomes an oval.
+  [true, false].forEach((isTop) => {
+    const outer = ringRadius(R, 1, isTop);
+    const stretch = outer.ry / outer.rx;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(1, stretch);
+    const inner = (R * 0.98) / stretch; // so the bright part starts right at the edge of the black hole
+    const fill = ctx.createRadialGradient(0, 0, inner, 0, 0, outer.rx);
+    fill.addColorStop(0, isTop ? "rgba(255, 242, 220, 0.95)" : "rgba(255, 236, 208, 0.8)");
+    fill.addColorStop(0.3, isTop ? "rgba(255, 200, 135, 0.5)" : "rgba(255, 190, 120, 0.25)");
+    fill.addColorStop(1, "rgba(242, 140, 60, 0)");
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.arc(0, 0, outer.rx, isTop ? Math.PI : 0, isTop ? Math.PI * 2 : Math.PI);
+    ctx.fill();
+    ctx.restore();
+  });
+
+  const brightSide = ctx.createLinearGradient(cx - R * 1.5, 0, cx + R * 1.5, 0);
+  brightSide.addColorStop(0, "rgba(255, 236, 205, 1)");
+  brightSide.addColorStop(1, "rgba(255, 170, 95, 0.55)");
+  ctx.strokeStyle = brightSide;
+  ctx.lineWidth = 1.3;
+
+  for (let k = 0; k <= 36; k++) {
+    const t = k / 36;
+    // top band
+    let size = ringRadius(R, t, true);
+    ctx.globalAlpha = 0.7 * Math.pow(1 - t, 1.5);
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, size.rx, size.ry, 0, Math.PI, Math.PI * 2);
+    ctx.stroke();
+    // bottom band
+    size = ringRadius(R, t, false);
+    ctx.globalAlpha = 0.5 * Math.pow(1 - t, 2);
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, size.rx, size.ry, 0, 0, Math.PI);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+
+// The flat disk as a soft band. "frontOnly" draws only the part below the center,
+// which passes in front of the black hole.
 function drawDiskGlow(ctx, cx, cy, R, frontOnly) {
   ctx.save();
   if (frontOnly) {
@@ -76,17 +112,15 @@ function drawDiskGlow(ctx, cx, cy, R, frontOnly) {
     ctx.rect(cx - R * 6, cy, R * 12, R);
     ctx.clip();
   }
-  ctx.shadowColor = "rgba(255, 170, 90, 0.35)";
-  ctx.shadowBlur = R * 0.25;
   const gradient = ctx.createLinearGradient(cx - R * 4.6, 0, cx + R * 4.6, 0);
   gradient.addColorStop(0, "rgba(242, 140, 60, 0)");
-  gradient.addColorStop(0.3, "rgba(255, 200, 140, 0.18)");
-  gradient.addColorStop(0.5, "rgba(255, 245, 230, 0.4)");
-  gradient.addColorStop(0.7, "rgba(255, 190, 120, 0.15)");
+  gradient.addColorStop(0.25, "rgba(255, 205, 150, 0.6)");
+  gradient.addColorStop(0.45, "rgba(255, 248, 235, 1)");
+  gradient.addColorStop(0.65, "rgba(255, 190, 120, 0.55)");
   gradient.addColorStop(1, "rgba(242, 140, 60, 0)");
   ctx.fillStyle = gradient;
   ctx.beginPath();
-  ctx.ellipse(cx, cy, R * 4.6, R * 0.07, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, cy, R * 4.6, R * 0.05, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 }
@@ -195,10 +229,9 @@ function GargantuaCanvas({ planets, onPlanetClick, onHoleClick, falling = false 
       const cy = height / 2;
       const R = Math.min(width * 0.11, height * 0.16); // radius of the black hole
 
-      // dark rectangle with a little transparency: old frames fade out slowly,
-      // which leaves short light trails and makes the disk look fast
+      // clear the screen with the dark space color
       ctx.globalCompositeOperation = "source-over";
-      ctx.fillStyle = "rgba(7, 8, 11, 0.32)";
+      ctx.fillStyle = "#06070a";
       ctx.fillRect(0, 0, width, height);
 
       // stars far away
@@ -238,23 +271,25 @@ function GargantuaCanvas({ planets, onPlanetClick, onHoleClick, falling = false 
 
       // soft orange light around everything
       ctx.globalCompositeOperation = "lighter";
-      const glow = ctx.createRadialGradient(cx, cy, R, cx, cy, R * 5);
-      glow.addColorStop(0, "rgba(242, 166, 90, 0.05)");
+      const glow = ctx.createRadialGradient(cx, cy, R, cx, cy, R * 3);
+      glow.addColorStop(0, "rgba(242, 166, 90, 0.06)");
       glow.addColorStop(1, "rgba(242, 166, 90, 0)");
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, width, height);
 
-      // the ring of light around the black hole: first the smooth glow, then the particles
-      drawHaloGlow(ctx, cx, cy, R);
+      // the bent ring of light: first the smooth lines, then moving particles on top
       drawDiskGlow(ctx, cx, cy, R, false);
+      drawLensedRing(ctx, cx, cy, R);
       if (fallingRef.current) spinBoost = Math.min(spinBoost * 1.06, 12);
 
       halo.forEach((p) => {
         p.a += p.speed * spinBoost;
-        const x = cx + Math.cos(p.a) * p.r * R;
-        const y = cy + Math.sin(p.a) * p.r * R;
-        ctx.fillStyle = particleColor(p.light, 0.35 * p.light + 0.1);
-        ctx.fillRect(x, y, 1.2, 1.2);
+        const isTop = Math.sin(p.a) < 0;
+        const size = ringRadius(R, p.t, isTop);
+        const x = cx + Math.cos(p.a) * size.rx;
+        const y = cy + Math.sin(p.a) * size.ry;
+        ctx.fillStyle = particleColor(1 - p.t, 0.8 * (1 - p.t));
+        ctx.fillRect(x, y, 1.3, 1.3);
       });
 
       // back half of the disk (behind the black hole)
@@ -274,13 +309,12 @@ function GargantuaCanvas({ planets, onPlanetClick, onHoleClick, falling = false 
       ctx.globalCompositeOperation = "lighter";
       ctx.beginPath();
       ctx.arc(cx, cy, R * 1.02, 0, Math.PI * 2);
-      ctx.strokeStyle = hovered === "hole" ? "rgba(255, 236, 205, 1)" : "rgba(255, 226, 185, 0.75)";
-      ctx.lineWidth = hovered === "hole" ? 2.5 : 1.5;
+      ctx.strokeStyle = hovered === "hole" ? "rgba(255, 244, 225, 1)" : "rgba(255, 236, 210, 0.9)";
+      ctx.lineWidth = hovered === "hole" ? 2.2 : 1.2;
       ctx.stroke();
 
       // front half of the disk (in front of the black hole)
-      // the black hole was just painted over it, so this part is drawn 3 times to be bright enough
-      for (let i = 0; i < 3; i++) drawDiskGlow(ctx, cx, cy, R, true);
+      drawDiskGlow(ctx, cx, cy, R, true);
       disk.forEach((p) => {
         if (Math.sin(p.a) >= 0) drawDiskParticle(p, cx, cy, R);
       });
@@ -308,7 +342,7 @@ function GargantuaCanvas({ planets, onPlanetClick, onHoleClick, falling = false 
     // one particle of the flat disk. The left side moves towards us, so it is brighter.
     function drawDiskParticle(p, cx, cy, R) {
       const x = cx + Math.cos(p.a) * p.r * R;
-      const y = cy + Math.sin(p.a) * p.r * R * 0.035;
+      const y = cy + Math.sin(p.a) * p.r * R * 0.03;
       const towardsUs = 0.55 - Math.cos(p.a) * 0.45;
       ctx.fillStyle = particleColor(p.light, Math.min(1, 0.35 + p.light * towardsUs));
       ctx.fillRect(x, y, 1.6, 1.2);

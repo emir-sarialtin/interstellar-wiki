@@ -352,28 +352,53 @@ h3 {
 
 /* ---------- Tesseract bookshelf ---------- */
 
-/* a book falls off the shelf, lies on the floor for a moment, then comes back */
+/* height of one shelf, also used to know how far a book has to fall */
+.shelf-area {
+  --shelf-height: 9rem;
+}
+@media (min-width: 640px) {
+  .shelf-area {
+    --shelf-height: 11rem;
+  }
+}
+.shelf {
+  height: var(--shelf-height);
+}
+
+/* a book falls off the shelf down to the floor (past the shelves under it),
+   lies there for a moment, then fades away and comes back to its place */
 @keyframes book-fall {
   0% {
     transform: translateY(0) rotate(0);
     opacity: 1;
   }
-  35% {
-    transform: translateY(90px) rotate(70deg);
+  10% {
+    transform: translateY(-14px) rotate(-4deg);
+  }
+  45% {
+    transform: translateY(var(--fall-distance)) rotate(88deg);
     opacity: 1;
   }
-  80% {
-    transform: translateY(90px) rotate(90deg);
-    opacity: 0;
+  52% {
+    transform: translateY(calc(var(--fall-distance) - 8px)) rotate(92deg);
+  }
+  58%,
+  85% {
+    transform: translateY(var(--fall-distance)) rotate(90deg);
+    opacity: 1;
   }
   100% {
-    transform: translateY(0) rotate(0);
+    transform: translateY(var(--fall-distance)) rotate(90deg);
     opacity: 0;
   }
 }
 .book-fall {
-  animation: book-fall 2s ease-in forwards;
+  /* past every shelf below (shelf + its 10px board) and down onto the floor */
+  --fall-distance: calc(var(--shelves-below) * (var(--shelf-height) + 10px) + 2.75rem);
+  transform-origin: bottom center;
+  animation: book-fall 2.6s ease-in forwards;
   pointer-events: none;
+  z-index: 10;
 }
 
 /* the dusty light from Murph's window moves a little */

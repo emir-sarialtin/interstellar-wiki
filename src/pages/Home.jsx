@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import useFetch from "../hooks/useFetch";
 import { getInterstellar } from "../services/api";
 import Cornfield from "../components/Cornfield";
@@ -7,13 +7,12 @@ import Starfield from "../components/Starfield";
 import WarpCanvas from "../components/WarpCanvas";
 import { sceneImage } from "../utils/scenes";
 
-// Small "stars" in the sky that are really the places of the wiki.
-// top / left are positions in % of the screen.
-const SKY_POINTS = [
-  { name: "Miller", section: "Films", to: "/films", top: 9, left: 18 },
-  { name: "Mann", section: "Gallery", to: "/gallery", top: 22, left: 33 },
-  { name: "Edmunds", section: "Countries", to: "/countries", top: 7, left: 52 },
-  { name: "Endurance", section: "Cast & Crew", to: "/cast", top: 27, left: 86 },
+// A few brighter dots in the sky: the planets of our own solar system
+const PLANET_DOTS = [
+  { top: 9, left: 18 },
+  { top: 22, left: 33 },
+  { top: 7, left: 52 },
+  { top: 27, left: 88 },
 ];
 
 // Where Saturn and the wormhole are in the sky (in %)
@@ -21,26 +20,8 @@ const WORMHOLE = { top: 15, left: 76 };
 
 const JOURNEY_MS = 3400; // how long the launch animation takes
 
-// One point of light in the sky. The name shows when the mouse is over it.
-function SkyPoint({ point }) {
-  return (
-    <Link
-      to={point.to}
-      className="group absolute -translate-x-1/2 -translate-y-1/2 p-3"
-      style={{ top: `${point.top}%`, left: `${point.left}%` }}
-      aria-label={`${point.name}: ${point.section}`}
-    >
-      <span className="block h-1.5 w-1.5 rounded-full bg-ink shadow-[0_0_8px_2px_rgba(236,232,225,0.8)] transition group-hover:scale-150" />
-      <span className="pointer-events-none absolute top-full left-1/2 -translate-x-1/2 text-center whitespace-nowrap opacity-0 transition group-hover:opacity-100 group-focus:opacity-100">
-        <span className="block font-display text-xs tracking-[0.2em] text-ink uppercase">{point.name}</span>
-        <span className="block text-xs text-accent">{point.section}</span>
-      </span>
-    </Link>
-  );
-}
-
 // Home page: Earth. The user starts in the cornfield and leaves for space
-// with the arrow, by scrolling, or by clicking the wormhole next to Saturn.
+// with the arrow or by clicking the wormhole next to Saturn.
 function Home() {
   const { data: film } = useFetch(getInterstellar);
   const earthImage = sceneImage("earth"); // a scene from the film, or null to use the drawn cornfield
@@ -59,30 +40,6 @@ function Home() {
     setLaunching(true);
     launchTimer.current = setTimeout(() => navigate("/gargantua"), JOURNEY_MS);
   }
-
-  // Scrolling with the mouse wheel or swiping on a phone also starts the journey
-  useEffect(() => {
-    let touchStartY = 0;
-
-    function handleWheel(e) {
-      if (Math.abs(e.deltaY) > 20) startJourney();
-    }
-    function handleTouchStart(e) {
-      touchStartY = e.touches[0].clientY;
-    }
-    function handleTouchEnd(e) {
-      if (Math.abs(e.changedTouches[0].clientY - touchStartY) > 60) startJourney();
-    }
-
-    window.addEventListener("wheel", handleWheel);
-    window.addEventListener("touchstart", handleTouchStart);
-    window.addEventListener("touchend", handleTouchEnd);
-    return () => {
-      window.removeEventListener("wheel", handleWheel);
-      window.removeEventListener("touchstart", handleTouchStart);
-      window.removeEventListener("touchend", handleTouchEnd);
-    };
-  });
 
   // Only when the user leaves the page: cancel the journey timer
   useEffect(() => {
@@ -142,8 +99,13 @@ function Home() {
           </span>
         </button>
 
-        {SKY_POINTS.map((point) => (
-          <SkyPoint key={point.name} point={point} />
+        {PLANET_DOTS.map((dot) => (
+          <span
+            key={`${dot.top}-${dot.left}`}
+            className="absolute block h-1.5 w-1.5 rounded-full bg-ink shadow-[0_0_8px_2px_rgba(236,232,225,0.6)]"
+            style={{ top: `${dot.top}%`, left: `${dot.left}%` }}
+            aria-hidden="true"
+          />
         ))}
       </div>
 

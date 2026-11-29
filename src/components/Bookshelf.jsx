@@ -10,7 +10,8 @@
 const BOOK_COLORS = ["#6b3b2a", "#2f4a5c", "#7a6a3a", "#3e5641", "#5c2f3e", "#8a5a33", "#40384f", "#2d4f4a"];
 const BOOKS_PER_SHELF = 14;
 
-function Book({ index, isActive, isLong, isFalling, onClick }) {
+// shelvesBelow: how many shelves are under this book. The book falls past them to the floor.
+function Book({ index, isActive, isLong, isFalling, shelvesBelow, onClick }) {
   // every book gets a slightly different height and width so the shelf looks real
   const height = 72 + ((index * 13) % 22);
   const width = 20 + ((index * 7) % 12);
@@ -27,6 +28,8 @@ function Book({ index, isActive, isLong, isFalling, onClick }) {
         height: `${height}%`,
         width,
         backgroundColor: BOOK_COLORS[index % BOOK_COLORS.length],
+        // used by the falling animation in index.css
+        "--shelves-below": shelvesBelow,
         // the pushed book moves out and glows. A dash pushes it further than a dot.
         transform: isActive && !isFalling ? `translateY(${isLong ? -24 : -12}px) scale(1.06)` : undefined,
         boxShadow: isActive ? "0 0 24px 6px rgba(242,166,90,0.75)" : "none",
@@ -49,11 +52,11 @@ function Bookshelf({ bookCount, activeBook, isLong, fallenBooks, onBookClick }) 
   }
 
   return (
-    <div className="relative mx-auto max-w-3xl">
+    <div className="shelf-area relative mx-auto max-w-3xl pb-14">
       {shelves.map((numbers, shelfIndex) => (
         <div
           key={shelfIndex}
-          className="flex h-36 items-end justify-center gap-1 border-b-[10px] border-[#3a2a1c] px-3 sm:h-44"
+          className="shelf flex items-end justify-center gap-1 border-b-[10px] border-[#3a2a1c] px-3"
         >
           {numbers.map((i) => (
             <Book
@@ -62,14 +65,17 @@ function Bookshelf({ bookCount, activeBook, isLong, fallenBooks, onBookClick }) 
               isActive={activeBook === i}
               isLong={isLong}
               isFalling={fallenBooks.includes(i)}
+              shelvesBelow={shelves.length - 1 - shelfIndex}
               onClick={onBookClick}
             />
           ))}
         </div>
       ))}
+      {/* the floor of Murph's room, where the books land */}
+      <div className="pointer-events-none absolute inset-x-[-2rem] bottom-0 h-14 bg-gradient-to-b from-[#20170f] to-[#120d09]" aria-hidden="true" />
       {/* the sides of the bookshelf */}
-      <div className="pointer-events-none absolute inset-y-0 left-0 w-3 bg-[#3a2a1c]" aria-hidden="true" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 w-3 bg-[#3a2a1c]" aria-hidden="true" />
+      <div className="pointer-events-none absolute top-0 bottom-14 left-0 w-3 bg-[#3a2a1c]" aria-hidden="true" />
+      <div className="pointer-events-none absolute top-0 right-0 bottom-14 w-3 bg-[#3a2a1c]" aria-hidden="true" />
     </div>
   );
 }

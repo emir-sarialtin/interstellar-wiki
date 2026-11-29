@@ -87,7 +87,7 @@ function Tesseract() {
     if (soundOn) playBeep(false);
     setTimeout(() => {
       setFallenBooks((books) => books.filter((book) => book !== index));
-    }, 2000);
+    }, 2600);
   }
 
   return (

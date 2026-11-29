@@ -3,8 +3,7 @@ import { Outlet, useLocation } from "react-router-dom";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 
-// These pages are full screen scenes, so they have no footer
-// and the navbar floats on top of them.
+// These pages are full screen scenes, so the navbar floats on top of them
 const FULLSCREEN_PAGES = ["/", "/gargantua"];
 
 // Shared page frame: navbar on top, page content in the middle, footer at the bottom
@@ -23,7 +22,7 @@ function Layout() {
       <main className="flex-1">
         <Outlet />
       </main>
-      {!isFullscreen && <Footer />}
+      <Footer />
     </div>
   );
 }
