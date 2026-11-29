@@ -1,6 +1,7 @@
 import { Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout";
 import Home from "./pages/Home";
+import Gargantua from "./pages/Gargantua";
 import Cast from "./pages/Cast";
 import PersonDetail from "./pages/PersonDetail";
 import Films from "./pages/Films";
@@ -17,6 +18,7 @@ function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<Home />} />
+        <Route path="/gargantua" element={<Gargantua />} />
         <Route path="/cast" element={<Cast />} />
         <Route path="/people/:id" element={<PersonDetail />} />
         <Route path="/films" element={<Films />} />

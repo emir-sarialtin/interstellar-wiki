@@ -19,7 +19,12 @@ function Cornfield() {
   ];
 
   return (
-    <svg viewBox="0 0 1000 200" preserveAspectRatio="none" className="absolute bottom-0 left-0 h-[35vh] w-full" aria-hidden="true">
+    <svg
+      viewBox="0 0 1000 200"
+      preserveAspectRatio="none"
+      className="absolute bottom-0 left-0 h-[35vh] w-full"
+      aria-hidden="true"
+    >
       {rows.map((row, rowIndex) => {
         const stalks = [];
         for (let x = rowIndex * 5; x < 1000; x += row.gap) {

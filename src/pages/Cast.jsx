@@ -2,10 +2,12 @@ import { useMemo, useState } from "react";
 import useFetch from "../hooks/useFetch";
 import { getInterstellarCredits } from "../services/api";
 import PageHeader from "../components/PageHeader";
+import { sceneImage } from "../utils/scenes";
 import PersonCard from "../components/PersonCard";
 import SearchBar from "../components/SearchBar";
 import FilterSelect from "../components/FilterSelect";
 import LoadMore from "../components/LoadMore";
+import Reveal from "../components/Reveal";
 import { EmptyState, ErrorMessage, Loading } from "../components/StatusMessage";
 
 const PAGE_SIZE = 12;
@@ -46,15 +48,14 @@ function Cast() {
 
     if (tab === "cast") {
       return data.cast.filter(
-        (person) =>
-          person.name.toLowerCase().includes(query) || (person.character || "").toLowerCase().includes(query)
+        (person) => person.name.toLowerCase().includes(query) || (person.character || "").toLowerCase().includes(query),
       );
     }
 
     return crew.filter(
       (person) =>
         (department === "all" || person.departments.includes(department)) &&
-        (person.name.toLowerCase().includes(query) || person.jobs.join(" ").toLowerCase().includes(query))
+        (person.name.toLowerCase().includes(query) || person.jobs.join(" ").toLowerCase().includes(query)),
     );
   }, [data, crew, tab, search, department]);
 
@@ -77,6 +78,8 @@ function Cast() {
         planet="Endurance"
         title="Cast & Crew"
         description="The people aboard the Endurance, and the people who built it. Search by actor, character or job."
+        image={sceneImage("endurance")}
+        effect="space"
       />
 
       <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
@@ -87,10 +90,22 @@ function Cast() {
           <>
             <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
               <div className="inline-flex w-fit gap-1 rounded-lg border border-line bg-surface p-1" role="tablist">
-                <button type="button" role="tab" aria-selected={tab === "cast"} className={tabClass("cast")} onClick={() => changeTab("cast")}>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === "cast"}
+                  className={tabClass("cast")}
+                  onClick={() => changeTab("cast")}
+                >
                   Cast ({data.cast.length})
                 </button>
-                <button type="button" role="tab" aria-selected={tab === "crew"} className={tabClass("crew")} onClick={() => changeTab("crew")}>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === "crew"}
+                  className={tabClass("crew")}
+                  onClick={() => changeTab("crew")}
+                >
                   Crew ({crew.length})
                 </button>
               </div>
@@ -122,9 +137,12 @@ function Cast() {
               <EmptyState text={`No one matches "${search}". Try another name.`} />
             ) : (
               <ul className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
-                {results.slice(0, visible).map((person) => (
+                {results.slice(0, visible).map((person, index) => (
                   <li key={`${tab}-${person.credit_id || person.id}`}>
-                    <PersonCard person={person} role={tab === "cast" ? person.character : person.jobs.join(", ")} />
+                    {/* cards appear one after another (the delay restarts for every new page) */}
+                    <Reveal delay={(index % 12) * 60}>
+                      <PersonCard person={person} role={tab === "cast" ? person.character : person.jobs.join(", ")} />
+                    </Reveal>
                   </li>
                 ))}
               </ul>

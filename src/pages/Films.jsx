@@ -6,7 +6,9 @@ import FilmCard from "../components/FilmCard";
 import SearchBar from "../components/SearchBar";
 import FilterSelect from "../components/FilterSelect";
 import LoadMore from "../components/LoadMore";
-import MillerWave from "../components/MillerWave";
+import Reveal from "../components/Reveal";
+import MillerClock from "../components/MillerClock";
+import { sceneImage } from "../utils/scenes";
 import { EmptyState, ErrorMessage, Loading } from "../components/StatusMessage";
 
 const PAGE_SIZE = 8;
@@ -55,9 +57,11 @@ function Films() {
         planet="Miller"
         title="The Nolan Films"
         description="Every film directed by Christopher Nolan. On Miller's planet one hour is seven years on Earth, so each card also shows how long ago it came out in Miller time."
-        tall
+        image={sceneImage("miller")}
+        zoom
+        effect="spray"
       >
-        <MillerWave />
+        <MillerClock />
       </PageHeader>
 
       <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
@@ -92,9 +96,12 @@ function Films() {
               <EmptyState text="No films match your search. Try another title or decade." />
             ) : (
               <ul className="mt-8 grid gap-4 sm:grid-cols-3 lg:grid-cols-4">
-                {results.slice(0, visible).map((film) => (
+                {results.slice(0, visible).map((film, index) => (
                   <li key={film.id}>
-                    <FilmCard film={film} />
+                    {/* cards appear one after another (the delay restarts for every new page) */}
+                    <Reveal delay={(index % 12) * 60}>
+                      <FilmCard film={film} />
+                    </Reveal>
                   </li>
                 ))}
               </ul>

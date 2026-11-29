@@ -2,10 +2,12 @@ import { useState } from "react";
 import useFetch from "../hooks/useFetch";
 import { getReleases } from "../services/api";
 import PageHeader from "../components/PageHeader";
+import { sceneImage } from "../utils/scenes";
 import CountryCard from "../components/CountryCard";
 import SearchBar from "../components/SearchBar";
 import FilterSelect from "../components/FilterSelect";
 import LoadMore from "../components/LoadMore";
+import Reveal from "../components/Reveal";
 import { EmptyState, ErrorMessage, Loading } from "../components/StatusMessage";
 import { countryName, RELEASE_TYPES } from "../utils/format";
 
@@ -76,6 +78,8 @@ function Countries() {
         planet="Edmunds"
         title="Around the World"
         description="Edmunds' planet was the new home for humanity. This page shows where Interstellar found a home on our own planet: every country it was released in, with dates and age ratings."
+        image={sceneImage("edmunds")}
+        effect="dust"
       />
 
       <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
@@ -94,9 +98,12 @@ function Countries() {
               <EmptyState text="No country matches your search." />
             ) : (
               <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {countries.slice(0, visible).map((country) => (
+                {countries.slice(0, visible).map((country, index) => (
                   <li key={country.code}>
-                    <CountryCard country={country} />
+                    {/* cards appear one after another (the delay restarts for every new page) */}
+                    <Reveal delay={(index % 12) * 60}>
+                      <CountryCard country={country} />
+                    </Reveal>
                   </li>
                 ))}
               </ul>

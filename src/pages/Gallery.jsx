@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import useFetch from "../hooks/useFetch";
 import { getInterstellarImages, imageUrl } from "../services/api";
 import PageHeader from "../components/PageHeader";
+import { sceneImage } from "../utils/scenes";
 import FilterSelect from "../components/FilterSelect";
 import LoadMore from "../components/LoadMore";
 import { ErrorMessage, Loading } from "../components/StatusMessage";
@@ -67,6 +68,8 @@ function Gallery() {
         planet="Mann"
         title="Frozen Frames"
         description="Everything on Mann's planet is frozen, including these moments from the film. Click a frame to open it in full size."
+        image={sceneImage("mann")}
+        effect="snow"
       />
 
       <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
@@ -77,7 +80,9 @@ function Gallery() {
           <>
             <FilterSelect label="Show" value={kind} onChange={handleKindChange} options={KIND_OPTIONS} />
 
-            <ul className={`mt-8 grid gap-4 ${kind === "posters" ? "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4" : "sm:grid-cols-2 lg:grid-cols-3"}`}>
+            <ul
+              className={`mt-8 grid gap-4 ${kind === "posters" ? "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4" : "sm:grid-cols-2 lg:grid-cols-3"}`}
+            >
               {images.slice(0, visible).map((image) => (
                 <li key={image.file_path}>
                   <button

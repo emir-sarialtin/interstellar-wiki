@@ -3,9 +3,14 @@ import { Outlet, useLocation } from "react-router-dom";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 
+// These pages are full screen scenes, so they have no footer
+// and the navbar floats on top of them.
+const FULLSCREEN_PAGES = ["/", "/gargantua"];
+
 // Shared page frame: navbar on top, page content in the middle, footer at the bottom
 function Layout() {
   const { pathname } = useLocation();
+  const isFullscreen = FULLSCREEN_PAGES.includes(pathname);
 
   // Start every new page at the top
   useEffect(() => {
@@ -14,17 +19,11 @@ function Layout() {
 
   return (
     <div className="flex min-h-screen flex-col bg-space">
-      <a
-        href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-accent focus:px-4 focus:py-2 focus:text-space"
-      >
-        Skip to content
-      </a>
-      <Navbar />
-      <main id="main" className="flex-1">
+      <Navbar floating={isFullscreen} />
+      <main className="flex-1">
         <Outlet />
       </main>
-      <Footer />
+      {!isFullscreen && <Footer />}
     </div>
   );
 }

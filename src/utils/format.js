@@ -12,9 +12,7 @@ export function countryName(code) {
 
 // Turns "US" into the 🇺🇸 flag emoji
 export function countryFlag(code) {
-  return code
-    .toUpperCase()
-    .replace(/./g, (char) => String.fromCodePoint(127397 + char.charCodeAt(0)));
+  return code.toUpperCase().replace(/./g, (char) => String.fromCodePoint(127397 + char.charCodeAt(0)));
 }
 
 export function formatDate(dateString) {

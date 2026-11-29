@@ -3,6 +3,7 @@ import { Link, NavLink } from "react-router-dom";
 
 // Each link names the section and the planet it lives on
 const SECTIONS = [
+  { to: "/gargantua", label: "Gargantua", planet: "The system" },
   { to: "/cast", label: "Cast & Crew", planet: "Endurance" },
   { to: "/films", label: "Films", planet: "Miller" },
   { to: "/gallery", label: "Gallery", planet: "Mann" },
@@ -10,7 +11,8 @@ const SECTIONS = [
   { to: "/tesseract", label: "Tesseract", planet: "Gargantua" },
 ];
 
-function Navbar() {
+// floating = true on the full screen pages: the navbar is see-through and sits on top of the scene
+function Navbar({ floating = false }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   const linkClass = ({ isActive }) =>
@@ -19,7 +21,13 @@ function Navbar() {
     }`;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line/60 bg-space/85 backdrop-blur">
+    <header
+      className={
+        floating
+          ? "fixed inset-x-0 top-0 z-40 bg-gradient-to-b from-space/70 to-transparent"
+          : "sticky top-0 z-40 border-b border-line/60 bg-space/85 backdrop-blur"
+      }
+    >
       <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6" aria-label="Main">
         {/* Logo top left always goes home */}
         <Link to="/" className="flex items-center gap-3" onClick={() => setMenuOpen(false)}>
@@ -54,7 +62,7 @@ function Navbar() {
       </nav>
 
       {menuOpen && (
-        <ul id="mobile-menu" className="border-t border-line/60 px-4 pb-4 md:hidden">
+        <ul id="mobile-menu" className="border-t border-line/60 bg-space/95 px-4 pb-4 md:hidden">
           {SECTIONS.map((section) => (
             <li key={section.to}>
               <NavLink to={section.to} className={linkClass} onClick={() => setMenuOpen(false)}>

@@ -31,7 +31,12 @@ function FilmDetail() {
     <article>
       <header className="relative overflow-hidden border-b border-line/60">
         {backdrop && (
-          <img src={backdrop} alt="" className="absolute inset-0 h-full w-full object-cover opacity-30" aria-hidden="true" />
+          <img
+            src={backdrop}
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover opacity-30"
+            aria-hidden="true"
+          />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-space via-space/70 to-transparent" aria-hidden="true" />
 
@@ -39,7 +44,9 @@ function FilmDetail() {
           <Link to="/films" className="text-sm text-accent hover:underline md:col-span-2">
             ← Back to films
           </Link>
-          {poster && <img src={poster} alt={`${film.title} poster`} className="w-48 rounded-lg border border-line md:w-full" />}
+          {poster && (
+            <img src={poster} alt={`${film.title} poster`} className="w-48 rounded-lg border border-line md:w-full" />
+          )}
           <div>
             <p className="text-sm font-medium tracking-[0.3em] text-accent uppercase">
               {film.genres.map((g) => g.name).join(" · ")}
@@ -48,7 +55,8 @@ function FilmDetail() {
             {film.tagline && <p className="mt-3 text-lg text-accent-soft italic">"{film.tagline}"</p>}
             {years > 0 && (
               <p className="mt-4 inline-block rounded-md border border-ocean/60 bg-ocean/10 px-3 py-1 text-sm text-ice">
-                Released {Math.floor(years)} years ago on Earth. On Miller's planet only {millerTime(years)} have passed.
+                Released {Math.floor(years)} years ago on Earth. On Miller's planet only {millerTime(years)} have
+                passed.
               </p>
             )}
           </div>

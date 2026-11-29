@@ -1,44 +1,75 @@
 // Murph's bookshelf seen from behind, like inside the tesseract.
-// activeBook is the index of the book that is being pushed right now (or null).
-// onBookClick is a callback from the parent, so clicking a book can also send a signal.
+// The shelf is see-through, so her room is visible behind the books.
+//
+// Props:
+//  activeBook:  index of the book being pushed by the morse message (or null)
+//  isLong:      true when the current signal is a dash (the book is pushed further)
+//  fallenBooks: list of book indexes that are falling right now
+//  onBookClick: callback from the parent page when a book is clicked
 
 const BOOK_COLORS = ["#6b3b2a", "#2f4a5c", "#7a6a3a", "#3e5641", "#5c2f3e", "#8a5a33", "#40384f", "#2d4f4a"];
+const BOOKS_PER_SHELF = 14;
 
-function Bookshelf({ bookCount = 16, activeBook, isLong, onBookClick }) {
-  // makes a list [0, 1, 2, ...] with one number for each book
-  const bookNumbers = Array.from({ length: bookCount }, (_, i) => i);
+function Book({ index, isActive, isLong, isFalling, onClick }) {
+  // every book gets a slightly different height and width so the shelf looks real
+  const height = 72 + ((index * 13) % 22);
+  const width = 20 + ((index * 7) % 12);
 
-  const books = bookNumbers.map((i) => {
-    // every book gets a slightly different height and width so the shelf looks real
-    const height = 70 + ((i * 13) % 25);
-    const width = 22 + ((i * 7) % 12);
-    const isActive = activeBook === i;
-
-    return (
-      <button
-        key={i}
-        type="button"
-        onClick={() => onBookClick(i)}
-        className="book relative shrink-0 rounded-sm border border-black/30 transition-transform duration-150"
-        style={{
-          height: `${height}%`,
-          width,
-          backgroundColor: BOOK_COLORS[i % BOOK_COLORS.length],
-          // the pushed book moves forward and gets lighter. A dash pushes it further than a dot.
-          transform: isActive ? `translateY(${isLong ? -22 : -12}px) scale(1.05)` : "none",
-          boxShadow: isActive ? "0 0 20px 4px rgba(242,166,90,0.7)" : "none",
-        }}
-        aria-label={`Book ${i + 1}`}
-      >
-        <span className="absolute inset-x-1 top-3 h-0.5 bg-accent-soft/40" aria-hidden="true" />
-        <span className="absolute inset-x-1 bottom-3 h-0.5 bg-accent-soft/40" aria-hidden="true" />
-      </button>
-    );
-  });
+  let className = "book relative shrink-0 rounded-sm border border-black/40 transition-transform duration-150";
+  if (isFalling) className += " book-fall";
 
   return (
-    <div className="rounded-lg border border-accent/30 bg-[#1a140f] p-4">
-      <div className="flex h-40 items-end justify-center gap-1 overflow-x-auto border-b-8 border-[#3a2a1c] px-2">{books}</div>
+    <button
+      type="button"
+      onClick={() => onClick(index)}
+      className={className}
+      style={{
+        height: `${height}%`,
+        width,
+        backgroundColor: BOOK_COLORS[index % BOOK_COLORS.length],
+        // the pushed book moves out and glows. A dash pushes it further than a dot.
+        transform: isActive && !isFalling ? `translateY(${isLong ? -24 : -12}px) scale(1.06)` : undefined,
+        boxShadow: isActive ? "0 0 24px 6px rgba(242,166,90,0.75)" : "none",
+      }}
+      aria-label={`Book ${index + 1}`}
+    >
+      <span className="absolute inset-x-1 top-3 h-0.5 bg-accent-soft/40" aria-hidden="true" />
+      <span className="absolute inset-x-1 bottom-3 h-0.5 bg-accent-soft/40" aria-hidden="true" />
+    </button>
+  );
+}
+
+function Bookshelf({ bookCount, activeBook, isLong, fallenBooks, onBookClick }) {
+  // split the books into shelves of BOOKS_PER_SHELF books
+  const shelves = [];
+  for (let start = 0; start < bookCount; start += BOOKS_PER_SHELF) {
+    const numbers = [];
+    for (let i = start; i < Math.min(start + BOOKS_PER_SHELF, bookCount); i++) numbers.push(i);
+    shelves.push(numbers);
+  }
+
+  return (
+    <div className="relative mx-auto max-w-3xl">
+      {shelves.map((numbers, shelfIndex) => (
+        <div
+          key={shelfIndex}
+          className="flex h-36 items-end justify-center gap-1 border-b-[10px] border-[#3a2a1c] px-3 sm:h-44"
+        >
+          {numbers.map((i) => (
+            <Book
+              key={i}
+              index={i}
+              isActive={activeBook === i}
+              isLong={isLong}
+              isFalling={fallenBooks.includes(i)}
+              onClick={onBookClick}
+            />
+          ))}
+        </div>
+      ))}
+      {/* the sides of the bookshelf */}
+      <div className="pointer-events-none absolute inset-y-0 left-0 w-3 bg-[#3a2a1c]" aria-hidden="true" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 w-3 bg-[#3a2a1c]" aria-hidden="true" />
     </div>
   );
 }

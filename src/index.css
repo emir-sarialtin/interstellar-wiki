@@ -217,3 +217,224 @@ h3 {
     repeating-linear-gradient(90deg, rgba(242, 166, 90, 0.12) 0 1px, transparent 1px 60px);
   animation: tesseract-move 6s linear infinite;
 }
+
+/* ---------- The journey from Earth to Gargantua (home page) ---------- */
+
+/* before the journey: everything in its normal place */
+.journey-dark {
+  opacity: 0;
+  transition: opacity 1.4s ease-in;
+}
+.journey-sky {
+  transition: transform 2.2s cubic-bezier(0.7, 0, 0.9, 0.4);
+}
+.journey-field {
+  transition: transform 1.4s ease-in;
+}
+.journey-text {
+  transition:
+    opacity 0.6s ease,
+    transform 0.6s ease;
+}
+.journey-flash {
+  opacity: 0;
+}
+
+/* when the class "launching" is added, the animation starts */
+.launching .journey-dark {
+  opacity: 1;
+}
+.launching .journey-field {
+  transform: translateY(110%);
+}
+.launching .journey-text {
+  opacity: 0;
+  transform: translateY(40px);
+}
+.launching .journey-sky {
+  transform: scale(14);
+}
+.launching .journey-flash {
+  animation: flash 3.4s ease-in forwards;
+}
+
+@keyframes flash {
+  0%,
+  70% {
+    opacity: 0;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    background-color: #0b0d12;
+  }
+}
+
+/* the wormhole shines a bit more than the other stars */
+@keyframes wormhole-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 10px 3px rgba(255, 255, 255, 0.8);
+  }
+  50% {
+    box-shadow:
+      0 0 22px 8px rgba(255, 255, 255, 0.9),
+      0 0 40px 14px rgba(185, 215, 234, 0.35);
+  }
+}
+.wormhole-star {
+  animation: wormhole-pulse 2.5s ease-in-out infinite;
+}
+
+/* the "Leave Earth" arrow floats up */
+@keyframes float-up {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+.float-up {
+  animation: float-up 2s ease-in-out infinite;
+}
+
+/* a page fades in after a scene change */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.fade-in {
+  animation: fade-in 1.2s ease-out;
+}
+
+/* ---------- Film scenes as page backgrounds ---------- */
+
+/* Miller: the picture slowly comes closer, like the wave coming at us */
+@keyframes approach {
+  0% {
+    transform: scale(1);
+    filter: brightness(0.9);
+  }
+  85% {
+    transform: scale(1.35);
+    filter: brightness(1);
+  }
+  100% {
+    transform: scale(1.4);
+    filter: brightness(0.3);
+  }
+}
+.approach {
+  transform-origin: 60% 30%;
+  animation: approach 16s ease-in infinite;
+}
+
+/* other planets: the picture moves very slowly, so it feels alive */
+@keyframes slow-drift {
+  from {
+    transform: scale(1.05) translateX(0);
+  }
+  to {
+    transform: scale(1.12) translateX(-2%);
+  }
+}
+.slow-drift {
+  animation: slow-drift 30s ease-in-out infinite alternate;
+}
+
+/* ---------- Tesseract bookshelf ---------- */
+
+/* a book falls off the shelf, lies on the floor for a moment, then comes back */
+@keyframes book-fall {
+  0% {
+    transform: translateY(0) rotate(0);
+    opacity: 1;
+  }
+  35% {
+    transform: translateY(90px) rotate(70deg);
+    opacity: 1;
+  }
+  80% {
+    transform: translateY(90px) rotate(90deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0) rotate(0);
+    opacity: 0;
+  }
+}
+.book-fall {
+  animation: book-fall 2s ease-in forwards;
+  pointer-events: none;
+}
+
+/* the dusty light from Murph's window moves a little */
+@keyframes dust-light {
+  0%,
+  100% {
+    opacity: 0.8;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.dust-beam {
+  animation: dust-light 6s ease-in-out infinite;
+}
+
+/* ---------- Scene changes ---------- */
+
+/* the warp stars fade in */
+.warp-in {
+  animation: fade-in 0.8s ease-out;
+}
+
+/* Gargantua page: we come out of the wormhole, the camera pulls back */
+@keyframes arrive {
+  from {
+    transform: scale(1.8);
+    filter: blur(6px);
+  }
+  to {
+    transform: scale(1);
+    filter: blur(0);
+  }
+}
+.arrive {
+  animation: arrive 2.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes arrive-flash {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.arrive-flash {
+  opacity: 0;
+  animation: arrive-flash 1.6s ease-out;
+}
+
+/* falling into the black hole: zoom in, turn and go dark */
+@keyframes fall-in {
+  from {
+    transform: scale(1) rotate(0);
+    opacity: 1;
+  }
+  to {
+    transform: scale(7) rotate(25deg);
+    opacity: 0;
+  }
+}
+.fall-in {
+  animation: fall-in 2.2s cubic-bezier(0.6, 0, 0.9, 0.5) forwards;
+}

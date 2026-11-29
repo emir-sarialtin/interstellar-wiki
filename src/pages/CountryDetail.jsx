@@ -13,7 +13,10 @@ function ProviderList({ title, providers }) {
       <h3 className="text-sm text-muted">{title}</h3>
       <ul className="mt-2 flex flex-wrap gap-3">
         {providers.map((provider) => (
-          <li key={provider.provider_id} className="flex items-center gap-2 rounded-md border border-line bg-surface px-3 py-2">
+          <li
+            key={provider.provider_id}
+            className="flex items-center gap-2 rounded-md border border-line bg-surface px-3 py-2"
+          >
             <img src={imageUrl(provider.logo_path, "w45")} alt="" className="h-6 w-6 rounded" />
             <span className="text-sm">{provider.provider_name}</span>
           </li>
