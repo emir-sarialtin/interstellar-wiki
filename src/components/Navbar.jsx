@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 
 // Each link names the section and the planet it lives on
 const SECTIONS = [
@@ -14,6 +14,8 @@ const SECTIONS = [
 // floating = true on the full screen pages: the navbar is see-through and sits on top of the scene
 function Navbar({ floating = false }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { pathname } = useLocation();
+  const isHome = pathname === "/";
 
   const linkClass = ({ isActive }) =>
     `block rounded-md px-3 py-2 text-sm font-medium transition-colors ${
@@ -29,14 +31,28 @@ function Navbar({ floating = false }) {
       }
     >
       <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6" aria-label="Main">
-        {/* Logo top left always goes home */}
-        <Link to="/" className="flex items-center gap-3" onClick={() => setMenuOpen(false)}>
-          <span className="relative block h-6 w-6" aria-hidden="true">
-            <span className="absolute inset-0 rounded-full border-2 border-accent/80" />
-            <span className="absolute inset-[6px] rounded-full bg-space ring-1 ring-accent-soft" />
-          </span>
-          <span className="font-display text-lg font-medium tracking-[0.2em] uppercase">Interstellar</span>
-        </Link>
+        <div className="flex items-center gap-4">
+          {/* arrow back to Earth (the home page), hidden when we are already there */}
+          {!isHome && (
+            <Link
+              to="/"
+              className="rounded-md border border-line/70 px-2.5 py-1 text-sm text-muted hover:border-accent hover:text-ink"
+              aria-label="Back to Earth (home page)"
+            >
+              ← Earth
+            </Link>
+          )}
+          {/* Logo top left always goes home */}
+          <Link to="/" className="flex items-center gap-3" onClick={() => setMenuOpen(false)}>
+            <span className="relative block h-6 w-6" aria-hidden="true">
+              <span className="absolute inset-0 rounded-full border-2 border-accent/80" />
+              <span className="absolute inset-[6px] rounded-full bg-space ring-1 ring-accent-soft" />
+            </span>
+            <span className="hidden font-display text-lg font-medium tracking-[0.2em] uppercase sm:inline">
+              Interstellar
+            </span>
+          </Link>
+        </div>
 
         {/* Desktop links */}
         <ul className="hidden items-center gap-1 md:flex">

@@ -64,7 +64,7 @@ function FilmDetail() {
       </header>
 
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <section className="grid gap-10 lg:grid-cols-[1fr_320px]">
+        <section className="grid items-start gap-10 lg:grid-cols-[1fr_320px]">
           <div>
             <h2 className="text-2xl">Overview</h2>
             <p className="mt-3 max-w-[65ch] text-muted">{film.overview || "No overview available."}</p>

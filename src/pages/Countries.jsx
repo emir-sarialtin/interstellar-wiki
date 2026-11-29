@@ -13,6 +13,16 @@ import { countryName, RELEASE_TYPES } from "../utils/format";
 
 const PAGE_SIZE = 12;
 
+// Some countries are known by an older or shorter English name too,
+// so searching for these names also finds them
+const OTHER_NAMES = {
+  US: "USA America",
+  GB: "UK England Britain",
+  NL: "Holland",
+  CZ: "Czech Republic",
+  KR: "Korea",
+};
+
 // The API gives a list of release dates for each country.
 // Here I turn that into one simple object per country for the cards.
 function toCountry(item) {
@@ -51,7 +61,10 @@ function Countries() {
   if (data) {
     countries = data
       .map(toCountry)
-      .filter((country) => country.name.toLowerCase().includes(search.toLowerCase()))
+      .filter((country) => {
+        const searchText = `${country.name} ${OTHER_NAMES[country.code] || ""}`.toLowerCase();
+        return searchText.includes(search.trim().toLowerCase());
+      })
       .filter((country) => type === "all" || country.types.includes(Number(type)));
 
     if (sort === "name") {
@@ -89,7 +102,12 @@ function Countries() {
         {data && (
           <>
             <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end">
-              <SearchBar value={search} onChange={handleSearch} placeholder="Turkey, Japan..." label="Search country" />
+              <SearchBar
+                value={search}
+                onChange={handleSearch}
+                placeholder="Japan, Germany..."
+                label="Search country"
+              />
               <FilterSelect label="Release type" value={type} onChange={handleTypeChange} options={TYPE_OPTIONS} />
               <FilterSelect label="Sort by" value={sort} onChange={setSort} options={SORT_OPTIONS} />
             </div>

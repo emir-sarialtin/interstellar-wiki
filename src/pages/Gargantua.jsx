@@ -8,7 +8,15 @@ import { yearOf } from "../utils/format";
 // The worlds around Gargantua. Each one opens a section of the wiki.
 // orbit: distance from the center (in black hole radii), speed: how fast it moves, size: planet size
 const PLANETS = [
-  { name: "Miller", section: "Films", to: "/films", orbit: 2.2, speed: 0.0025, size: 9, colors: ["#8fb6cc", "#1d3a4d"] },
+  {
+    name: "Miller",
+    section: "Films",
+    to: "/films",
+    orbit: 2.2,
+    speed: 0.0025,
+    size: 9,
+    colors: ["#8fb6cc", "#1d3a4d"],
+  },
   {
     name: "Mann",
     section: "Gallery",
@@ -42,7 +50,7 @@ function Gargantua() {
 
   const handleHoleClick = useCallback(() => {
     setFalling(true);
-    setTimeout(() => navigate("/tesseract"), 2200);
+    setTimeout(() => navigate("/tesseract"), 1300);
   }, [navigate]);
 
   return (

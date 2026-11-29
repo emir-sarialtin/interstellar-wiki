@@ -31,10 +31,10 @@ function PersonDetail() {
         ← Back to cast & crew
       </Link>
 
-      <div className="mt-8 grid gap-10 md:grid-cols-[280px_1fr]">
-        <div className="overflow-hidden rounded-lg border border-line bg-surface-2">
+      <div className="mt-8 grid items-start gap-10 md:grid-cols-[280px_1fr]">
+        <div className="max-w-[280px] overflow-hidden rounded-lg border border-line bg-surface-2">
           {photo ? (
-            <img src={photo} alt={person.name} className="w-full object-cover" />
+            <img src={photo} alt={person.name} className="block w-full object-cover" />
           ) : (
             <div className="flex aspect-[2/3] items-center justify-center font-display text-6xl text-muted">
               {person.name.charAt(0)}

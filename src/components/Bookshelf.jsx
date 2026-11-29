@@ -72,7 +72,10 @@ function Bookshelf({ bookCount, activeBook, isLong, fallenBooks, onBookClick }) 
         </div>
       ))}
       {/* the floor of Murph's room, where the books land */}
-      <div className="pointer-events-none absolute inset-x-[-2rem] bottom-0 h-14 bg-gradient-to-b from-[#20170f] to-[#120d09]" aria-hidden="true" />
+      <div
+        className="pointer-events-none absolute inset-x-[-2rem] bottom-0 h-14 bg-gradient-to-b from-[#20170f] to-[#120d09]"
+        aria-hidden="true"
+      />
       {/* the sides of the bookshelf */}
       <div className="pointer-events-none absolute top-0 bottom-14 left-0 w-3 bg-[#3a2a1c]" aria-hidden="true" />
       <div className="pointer-events-none absolute top-0 right-0 bottom-14 w-3 bg-[#3a2a1c]" aria-hidden="true" />

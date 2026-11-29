@@ -11,7 +11,9 @@ import { useEffect, useRef } from "react";
 //  onPlanetClick(planet): callback when a planet is clicked
 //  onHoleClick(): callback when the black hole is clicked
 
-const DISK_PARTICLES = 2600;
+const DISK_PARTICLES = 3200;
+// how much we look at the disk from above (0 = from the side, 1 = from straight above)
+const DISK_TILT = 0.17;
 const HALO_PARTICLES = 1400;
 
 // Makes the particles once. r is the distance from the center (in black hole radii),
@@ -19,7 +21,7 @@ const HALO_PARTICLES = 1400;
 function createParticles() {
   const disk = [];
   for (let i = 0; i < DISK_PARTICLES; i++) {
-    const r = 1.6 + Math.pow(Math.random(), 1.6) * 2.8;
+    const r = 1.25 + Math.pow(Math.random(), 1.6) * 3.2;
     disk.push({
       r,
       a: Math.random() * Math.PI * 2,
@@ -103,24 +105,27 @@ function drawLensedRing(ctx, cx, cy, R) {
   ctx.globalAlpha = 1;
 }
 
-// The flat disk as a soft band. "frontOnly" draws only the part below the center,
-// which passes in front of the black hole.
+// The disk as a soft oval ring around the black hole (seen a bit from above).
+// "frontOnly" draws only the part below the center, which passes in front of the black hole.
 function drawDiskGlow(ctx, cx, cy, R, frontOnly) {
   ctx.save();
   if (frontOnly) {
     ctx.beginPath();
-    ctx.rect(cx - R * 6, cy, R * 12, R);
+    ctx.rect(cx - R * 6, cy, R * 12, R * 2);
     ctx.clip();
   }
-  const gradient = ctx.createLinearGradient(cx - R * 4.6, 0, cx + R * 4.6, 0);
-  gradient.addColorStop(0, "rgba(242, 140, 60, 0)");
-  gradient.addColorStop(0.25, "rgba(255, 205, 150, 0.6)");
-  gradient.addColorStop(0.45, "rgba(255, 248, 235, 1)");
-  gradient.addColorStop(0.65, "rgba(255, 190, 120, 0.55)");
+  // squash the canvas so the round gradient becomes a flat oval
+  ctx.translate(cx, cy);
+  ctx.scale(1, DISK_TILT);
+  const gradient = ctx.createRadialGradient(0, 0, R * 1.05, 0, 0, R * 4.6);
+  gradient.addColorStop(0, "rgba(255, 248, 235, 0)");
+  gradient.addColorStop(0.08, "rgba(255, 246, 228, 0.7)");
+  gradient.addColorStop(0.3, "rgba(255, 200, 140, 0.25)");
+  gradient.addColorStop(0.65, "rgba(242, 150, 75, 0.07)");
   gradient.addColorStop(1, "rgba(242, 140, 60, 0)");
   ctx.fillStyle = gradient;
   ctx.beginPath();
-  ctx.ellipse(cx, cy, R * 4.6, R * 0.05, 0, 0, Math.PI * 2);
+  ctx.arc(0, 0, R * 4.6, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 }
@@ -177,11 +182,26 @@ function drawPlanet(ctx, planet, x, y, size) {
   ctx.fill();
 }
 
+// Name of a world with a dark rounded box behind it, so it can always be read
 function drawLabel(ctx, text, subText, x, y) {
+  const title = text.toUpperCase().split("").join(" ");
+  ctx.font = "500 12px Jost, sans-serif";
+  let boxWidth = ctx.measureText(title).width;
+  if (subText) {
+    ctx.font = "12px Inter, sans-serif";
+    boxWidth = Math.max(boxWidth, ctx.measureText(subText).width);
+  }
+  const boxHeight = subText ? 40 : 24;
+
+  ctx.fillStyle = "rgba(11, 13, 18, 0.85)";
+  ctx.beginPath();
+  ctx.roundRect(x - boxWidth / 2 - 10, y - 16, boxWidth + 20, boxHeight, 6);
+  ctx.fill();
+
   ctx.textAlign = "center";
   ctx.font = "500 12px Jost, sans-serif";
   ctx.fillStyle = "#ece8e1";
-  ctx.fillText(text.toUpperCase().split("").join(" "), x, y);
+  ctx.fillText(title, x, y);
   if (subText) {
     ctx.font = "12px Inter, sans-serif";
     ctx.fillStyle = "#f2a65a";
@@ -280,7 +300,7 @@ function GargantuaCanvas({ planets, onPlanetClick, onHoleClick, falling = false 
       // the bent ring of light: first the smooth lines, then moving particles on top
       drawDiskGlow(ctx, cx, cy, R, false);
       drawLensedRing(ctx, cx, cy, R);
-      if (fallingRef.current) spinBoost = Math.min(spinBoost * 1.06, 12);
+      if (fallingRef.current) spinBoost = Math.min(spinBoost * 1.1, 14);
 
       halo.forEach((p) => {
         p.a += p.speed * spinBoost;
@@ -333,7 +353,7 @@ function GargantuaCanvas({ planets, onPlanetClick, onHoleClick, falling = false 
         }
       });
       if (hovered === "hole") {
-        drawLabel(ctx, "Gargantua", "Fall in: the Tesseract →", cx, cy + R * 0.85 + 40);
+        drawLabel(ctx, "Gargantua", "Fall in: the Tesseract →", cx, cy + R * 1.35 + 28);
       }
 
       frameId = requestAnimationFrame(draw);
@@ -342,9 +362,9 @@ function GargantuaCanvas({ planets, onPlanetClick, onHoleClick, falling = false 
     // one particle of the flat disk. The left side moves towards us, so it is brighter.
     function drawDiskParticle(p, cx, cy, R) {
       const x = cx + Math.cos(p.a) * p.r * R;
-      const y = cy + Math.sin(p.a) * p.r * R * 0.03;
+      const y = cy + Math.sin(p.a) * p.r * R * DISK_TILT;
       const towardsUs = 0.55 - Math.cos(p.a) * 0.45;
-      ctx.fillStyle = particleColor(p.light, Math.min(1, 0.35 + p.light * towardsUs));
+      ctx.fillStyle = particleColor(p.light, Math.min(1, 0.2 + p.light * towardsUs * 0.8));
       ctx.fillRect(x, y, 1.6, 1.2);
     }
 
