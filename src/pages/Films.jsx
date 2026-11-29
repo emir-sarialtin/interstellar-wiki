@@ -6,6 +6,7 @@ import FilmCard from "../components/FilmCard";
 import SearchBar from "../components/SearchBar";
 import FilterSelect from "../components/FilterSelect";
 import LoadMore from "../components/LoadMore";
+import MillerWave from "../components/MillerWave";
 import { EmptyState, ErrorMessage, Loading } from "../components/StatusMessage";
 
 const PAGE_SIZE = 8;
@@ -54,7 +55,10 @@ function Films() {
         planet="Miller"
         title="The Nolan Films"
         description="Every film directed by Christopher Nolan. On Miller's planet one hour is seven years on Earth, so each card also shows how long ago it came out in Miller time."
-      />
+        tall
+      >
+        <MillerWave />
+      </PageHeader>
 
       <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         {loading && <Loading />}

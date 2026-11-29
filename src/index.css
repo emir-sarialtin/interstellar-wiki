@@ -152,3 +152,68 @@ h3 {
 .float-down {
   animation: float-down 2s ease-in-out infinite;
 }
+
+/* ---------- Miller's planet ---------- */
+
+/* the giant wave grows from the horizon, stands still for a moment, then falls */
+@keyframes wave-rise {
+  0% {
+    transform: scaleY(0.08) translateX(10%);
+    opacity: 0.6;
+  }
+  60% {
+    transform: scaleY(1) translateX(0);
+    opacity: 1;
+  }
+  75% {
+    transform: scaleY(1) translateX(-5%);
+    opacity: 1;
+  }
+  90% {
+    transform: scaleY(0.3) translateX(-25%);
+    opacity: 0;
+  }
+  100% {
+    transform: scaleY(0.08) translateX(10%);
+    opacity: 0;
+  }
+}
+.miller-wave {
+  transform-origin: bottom center;
+  animation: wave-rise 14s ease-in-out infinite;
+  animation-delay: -6s; /* start in the middle so the wave is already visible */
+}
+
+/* small waves moving in the shallow water */
+@keyframes water-move {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.miller-water {
+  background:
+    repeating-linear-gradient(100deg, transparent 0 70px, rgba(185, 215, 234, 0.05) 70px 140px),
+    linear-gradient(to bottom, #2f4654, #16242d);
+  animation: water-move 12s linear infinite;
+}
+
+/* ---------- Tesseract ---------- */
+
+/* a grid of thin lines moving slowly, like the endless shelves in the film */
+@keyframes tesseract-move {
+  from {
+    background-position: 0 0, 0 0;
+  }
+  to {
+    background-position: 0 60px, 60px 0;
+  }
+}
+.tesseract-lines {
+  background-image:
+    repeating-linear-gradient(0deg, rgba(242, 166, 90, 0.18) 0 1px, transparent 1px 60px),
+    repeating-linear-gradient(90deg, rgba(242, 166, 90, 0.12) 0 1px, transparent 1px 60px);
+  animation: tesseract-move 6s linear infinite;
+}

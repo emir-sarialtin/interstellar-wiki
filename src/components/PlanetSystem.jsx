@@ -65,9 +65,16 @@ function PlanetSystem() {
           />
         ))}
 
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
-          <Gargantua size={260} />
-        </div>
+        {/* Gargantua itself is a link: falling in takes you to the tesseract */}
+        <Link
+          to="/tesseract"
+          className="group absolute top-1/2 left-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center"
+        >
+          <span className="transition duration-500 group-hover:scale-110">
+            <Gargantua size={260} />
+          </span>
+          <span className="-mt-6 text-xs text-accent opacity-70 group-hover:opacity-100">Fall into Gargantua →</span>
+        </Link>
 
         {PLANETS.map((planet) => (
           <Link
@@ -87,6 +94,16 @@ function PlanetSystem() {
 
       {/* Mobile: the same planets as a simple list */}
       <ul className="grid gap-3 md:hidden">
+        <li>
+          <Link to="/tesseract" className="flex items-center gap-4 rounded-lg border border-accent/40 bg-surface p-4">
+            <span className="block h-10 w-10 shrink-0 rounded-full bg-[#050608] ring-2 ring-accent-soft" />
+            <span>
+              <span className="block font-display tracking-[0.2em] uppercase">Gargantua</span>
+              <span className="block text-sm text-accent">Tesseract</span>
+              <span className="block text-sm text-muted">Fall in and talk to Murph</span>
+            </span>
+          </Link>
+        </li>
         {PLANETS.map((planet) => (
           <li key={planet.name}>
             <Link to={planet.to} className="flex items-center gap-4 rounded-lg border border-line bg-surface p-4">

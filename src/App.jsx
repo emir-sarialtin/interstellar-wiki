@@ -8,6 +8,7 @@ import FilmDetail from "./pages/FilmDetail";
 import Countries from "./pages/Countries";
 import CountryDetail from "./pages/CountryDetail";
 import Gallery from "./pages/Gallery";
+import Tesseract from "./pages/Tesseract";
 import NotFound from "./pages/NotFound";
 
 // Each planet of the Gargantua system is one section of the wiki
@@ -23,6 +24,7 @@ function App() {
         <Route path="/countries" element={<Countries />} />
         <Route path="/countries/:code" element={<CountryDetail />} />
         <Route path="/gallery" element={<Gallery />} />
+        <Route path="/tesseract" element={<Tesseract />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

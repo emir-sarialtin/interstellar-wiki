@@ -7,6 +7,7 @@ const SECTIONS = [
   { to: "/films", label: "Films", planet: "Miller" },
   { to: "/gallery", label: "Gallery", planet: "Mann" },
   { to: "/countries", label: "Countries", planet: "Edmunds" },
+  { to: "/tesseract", label: "Tesseract", planet: "Gargantua" },
 ];
 
 function Navbar() {

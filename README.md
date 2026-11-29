@@ -10,6 +10,7 @@ The site is designed as a journey: it starts on Earth in a cornfield, you scroll
 | Miller | `/films`, `/films/:id` | Films directed by Christopher Nolan, film details |
 | Mann | `/gallery` | Images from the film |
 | Edmunds | `/countries`, `/countries/:code` | Release dates, age ratings, local titles and streaming per country |
+| Gargantua | `/tesseract` | Morse code bookshelf, Murphy's law and the three actors who played Murph |
 
 ## Features
 
@@ -17,6 +18,8 @@ The site is designed as a journey: it starts on Earth in a cornfield, you scroll
 - "Load more" pagination
 - Loading and error states with a "Try again" button
 - Miller time: every film shows how long ago it came out on Earth and on Miller's planet (1 hour = 7 years)
+- Miller's planet: the giant wave animation and the clock tick (every tick is one day on Earth)
+- Tesseract: type a message and the bookshelf sends it in morse code with sound
 - Responsive layout (planet map turns into a list on mobile)
 
 ## Run locally
