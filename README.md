@@ -29,6 +29,38 @@ The site is designed as a journey through the film:
 - Responsive layout (the black hole system also has simple links for phones)
 - Respects the "reduce motion" setting of the operating system
 
+## Live site
+
+- Web app: https://interstellar-wiki.vercel.app/
+- Code: https://github.com/emir-sarialtin/interstellar-wiki
+
+## How the project meets the requirements
+
+| Requirement | Where |
+|---|---|
+| React with Vite, function components and hooks | Whole project (`useState`, `useEffect`, `useRef`, `useCallback`, custom hook `useFetch`) |
+| Tailwind CSS for styling, no pre-built templates | All components, design tokens in `src/index.css` |
+| Clear folder structure | `components/`, `pages/`, `services/`, `hooks/`, `utils/` |
+| Public API as the main data source | TMDB, all requests in `src/services/api.js` |
+| Data fetching with `fetch` | `async/await` with `try/catch` and a `response.ok` check in `api.js` |
+| Loading and error states | `useFetch.js` + `StatusMessage.jsx` (loading, error with "Try again") |
+| Home page with introduction and links | `/` (Earth) and `/gargantua` (the system) |
+| At least 3 listing pages with pagination | `/cast`, `/films`, `/countries` ("Load more"), plus `/gallery` |
+| Detail pages with dynamic routes | `/people/:id`, `/films/:id`, `/countries/:code` |
+| Search and filtering | Search on every list, filters for department, decade and release type, sorting |
+| Navigation bar and client-side routing | `Navbar.jsx`, React Router in `App.jsx` |
+| Consistent style and responsive layout | Same colors, fonts and spacing on every page, mobile menu and mobile layouts |
+| Data and callbacks passed with props | e.g. `SearchBar`, `FilterSelect`, `LoadMore`, `Bookshelf`, `ReleaseMap` get `onChange` / `onClick` callbacks from the pages |
+| Separated concerns | API logic in `services/`, UI in `components/`, layout in `Layout`, `Navbar`, `Footer` |
+
+## Testing the error pages
+
+- Page that does not exist (404): https://interstellar-wiki.vercel.app/abc
+- Item that does not exist (API error): https://interstellar-wiki.vercel.app/films/999999999
+- Person that does not exist: https://interstellar-wiki.vercel.app/people/999999999
+
+Both show a lost astronaut drifting in space, an explanation, and buttons to try again or go back home.
+
 ## Libraries
 
 - `react-router-dom` for routing
