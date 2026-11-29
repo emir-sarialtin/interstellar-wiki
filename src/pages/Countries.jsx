@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import useFetch from "../hooks/useFetch";
 import { getReleases } from "../services/api";
 import PageHeader from "../components/PageHeader";
@@ -8,6 +9,7 @@ import SearchBar from "../components/SearchBar";
 import FilterSelect from "../components/FilterSelect";
 import LoadMore from "../components/LoadMore";
 import Reveal from "../components/Reveal";
+import ReleaseMap from "../components/ReleaseMap";
 import { EmptyState, ErrorMessage, Loading } from "../components/StatusMessage";
 import { countryName, RELEASE_TYPES } from "../utils/format";
 
@@ -55,6 +57,7 @@ function Countries() {
   const [type, setType] = useState("all");
   const [sort, setSort] = useState("name");
   const [visible, setVisible] = useState(PAGE_SIZE);
+  const navigate = useNavigate();
 
   // Prepare the list only when the data is here
   let countries = [];
@@ -101,7 +104,10 @@ function Countries() {
 
         {data && (
           <>
-            <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end">
+            {/* the map shows the same countries as the list, so the filters also change the map */}
+            <ReleaseMap countries={countries} onCountryClick={(code) => navigate(`/countries/${code}`)} />
+
+            <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end">
               <SearchBar
                 value={search}
                 onChange={handleSearch}

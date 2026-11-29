@@ -76,8 +76,8 @@ function Cast() {
     <>
       <PageHeader
         planet="Endurance"
-        title="Cast & Crew"
-        description="The people aboard the Endurance, and the people who built it. Search by actor, character or job."
+        title="The Crew of the Endurance"
+        description="Every actor gets a seat on the Endurance, and everyone behind the camera works at Mission Control. Search by actor, character or job."
         image={sceneImage("endurance")}
         effect="space"
       />
@@ -136,12 +136,17 @@ function Cast() {
             {results.length === 0 ? (
               <EmptyState text={`No one matches "${search}". Try another name.`} />
             ) : (
-              <ul className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+              <ul className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
                 {results.slice(0, visible).map((person, index) => (
                   <li key={`${tab}-${person.credit_id || person.id}`}>
                     {/* cards appear one after another (the delay restarts for every new page) */}
                     <Reveal delay={(index % 12) * 60}>
-                      <PersonCard person={person} role={tab === "cast" ? person.character : person.jobs.join(", ")} />
+                      <PersonCard
+                        person={person}
+                        role={tab === "cast" ? person.character : person.jobs.join(", ")}
+                        variant={tab === "cast" ? "astronaut" : "control"}
+                        number={index + 1}
+                      />
                     </Reveal>
                   </li>
                 ))}
