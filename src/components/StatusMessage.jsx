@@ -1,4 +1,6 @@
 // Loading and error states shared by every page
+import { Link } from "react-router-dom";
+import FloatingAstronaut from "./FloatingAstronaut";
 
 export function Loading({ text = "Receiving transmission..." }) {
   return (
@@ -12,22 +14,30 @@ export function Loading({ text = "Receiving transmission..." }) {
   );
 }
 
-// Explains what happened and offers a way to try again
+// Explains what happened and offers a way to try again.
+// A small astronaut drifts above the message.
 export function ErrorMessage({ message, onRetry }) {
   return (
-    <div className="mx-auto max-w-lg py-24 text-center" role="alert">
-      <h2 className="text-2xl text-danger">Failed to load data</h2>
+    <div className="mx-auto max-w-lg px-4 py-20 text-center" role="alert">
+      <FloatingAstronaut size={120} />
+      <p className="mt-6 text-sm tracking-[0.3em] text-accent uppercase">Houston, we have a problem</p>
+      <h2 className="mt-2 text-2xl text-danger">Failed to load data</h2>
       <p className="mt-2 text-muted">{message}</p>
       <p className="mt-1 text-sm text-muted">Check your internet connection and try again.</p>
-      {onRetry && (
-        <button
-          type="button"
-          onClick={onRetry}
-          className="mt-6 rounded-md bg-accent px-6 py-2 font-medium text-space hover:bg-accent-soft"
-        >
-          Try again
-        </button>
-      )}
+      <div className="mt-6 flex flex-wrap justify-center gap-3">
+        {onRetry && (
+          <button
+            type="button"
+            onClick={onRetry}
+            className="rounded-md bg-accent px-6 py-2 font-medium text-space hover:bg-accent-soft"
+          >
+            Try again
+          </button>
+        )}
+        <Link to="/" className="rounded-md border border-line px-6 py-2 text-ink hover:border-accent">
+          Back to Earth
+        </Link>
+      </div>
     </div>
   );
 }
